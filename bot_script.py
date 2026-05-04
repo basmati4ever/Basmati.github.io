@@ -1,24 +1,33 @@
 import os
+import json
 import requests
 
-def get_ai_response(user_text):
-    # This example uses a generic structure for an AI API call
-    api_key = os.getenv("AI_API_KEY")
-    url = "https://googleapis.com"
-    
-    payload = {"contents": [{"parts": [{"text": user_text}]}]}
-    response = requests.post(f"{url}?key={api_key}", json=payload)
-    
-    return response.json()['candidates'][0]['content']['parts'][0]['text']
+def run_bot():
+    # 1. Get the "context" of the event (who commented and what they said)
+    event_path = os.getenv("GITHUB_EVENT_PATH")
+    with open(event_path, 'r') as f:
+        event_data = json.load(f)
 
-def post_to_github(reply_text):
-    token = os.getenv("GITHUB_TOKEN")
-    # GitHub provides the event path which contains the issue details
-    # In a real bot, you'd parse this to get the specific 'comments_url'
-    print(f"AI says: {reply_text}")
+    # Extract the comment text and the URL to post a reply
+    user_message = event_data['comment']['body']
+    comments_url = event_data['issue']['comments_url']
+    
+    # 2. Ask the AI for a response
+    ai_key = os.getenv("AI_API_KEY")
+    ai_url = f"https://googleapis.com{ai_key}"
+    
+    payload = {"contents": [{"parts": [{"text": user_message}]}]}
+    ai_response = requests.post(ai_url, json=payload)
+    bot_text = ai_response.json()['candidates'][0]['content']['parts'][0]['text']
+
+    # 3. Post the AI response back to the GitHub Issue
+    github_token = os.getenv("GITHUB_TOKEN")
+    headers = {
+        "Authorization": f"token {github_token}",
+        "Accept": "application/vnd.github.v3+json"
+    }
+    msg_data = {"body": bot_text}
+    requests.post(comments_url, headers=headers, json=msg_data)
 
 if __name__ == "__main__":
-    # In a real action, you'd pull the latest comment from the GitHub Event JSON
-    test_input = "Explain GitHub Actions like I'm five."
-    ai_reply = get_ai_response(test_input)
-    post_to_github(ai_reply)
+    run_bot()

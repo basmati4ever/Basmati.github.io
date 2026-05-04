@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My GitHub Chatbot</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+        #chatbox { width: 300px; height: 400px; border: 1px solid #ccc; overflow-y: scroll; padding: 10px; margin-bottom: 10px; }
+        .user { color: blue; text-align: right; }
+        .bot { color: green; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>Chatbot UI</h1>
+    <div id="chatbox"></div>
+    <input type="text" id="userInput" placeholder="Say hello..." onkeypress="handleKeyPress(event)">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById("userInput");
+            const chatbox = document.getElementById("chatbox");
+            if (input.value.trim() === "") return;
+
+            // Add user message
+            chatbox.innerHTML += `<p class="user"><b>You:</b> ${input.value}</p>`;
+            
+            // Simple Bot Logic
+            let botResponse = "I'm sorry, I don't understand that.";
+            const msg = input.value.toLowerCase();
+            
+            if (msg.includes("hello")) botResponse = "Hello! How can I help you today?";
+            else if (msg.includes("github")) botResponse = "GitHub is great for hosting code!";
+            
+            // Add bot response
+            setTimeout(() => {
+                chatbox.innerHTML += `<p class="bot"><b>Bot:</b> ${botResponse}</p>`;
+                chatbox.scrollTop = chatbox.scrollHeight;
+            }, 500);
+
+            input.value = "";
+        }
+
+        function handleKeyPress(e) { if (e.keyCode === 13) sendMessage(); }
+    </script>
+</body>
+</html>
